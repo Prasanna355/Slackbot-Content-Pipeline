@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  slackbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: slackbot-content-pipeline:latest
+    container_name: slackbot-content-pipeline
+    restart: unless-stopped
+    
+    environment:
+      # Slack Configuration
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN}
+      - SLACK_APP_TOKEN=${SLACK_APP_TOKEN}
+      - SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET:-}
+      
+      # Supabase Database
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      
+      # Upstash Redis Cache
+      - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL:-}
+      - UPSTASH_REDIS_REST_TOKEN=${UPSTASH_REDIS_REST_TOKEN:-}
+      
+      # AI Services
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      
+      # Notion Integration
+      - NOTION_SECRET_TOKEN=${NOTION_SECRET_TOKEN:-}
+      - NOTION_DATABASE_ID=${NOTION_DATABASE_ID:-}
+      
+      # Email Service (Optional)
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY:-}
+      - SENDGRID_FROM_EMAIL=${SENDGRID_FROM_EMAIL:-}
+      
+      # Application Configuration
+      - APP_ENV=${APP_ENV:-production}
+      - MAX_KEYWORDS_PER_BATCH=${MAX_KEYWORDS_PER_BATCH:-1000}
+      - EMBEDDING_BATCH_SIZE=${EMBEDDING_BATCH_SIZE:-32}
+      - CACHE_TTL_SECONDS=${CACHE_TTL_SECONDS:-86400}
+      - MAX_SEARCH_RESULTS=${MAX_SEARCH_RESULTS:-5}
+      - MAX_CLUSTERS_TO_PROCESS=${MAX_CLUSTERS_TO_PROCESS:-10}
+      - PDF_REPORTS_DIR=${PDF_REPORTS_DIR:-/app/reports}
+      - REPORT_RETENTION_DAYS=${REPORT_RETENTION_DAYS:-7}
+    
+    volumes:
+      # Persist generated reports
+      - ./reports:/app/reports
+    
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Network
+    networks:
+      - slackbot-network
+
+networks:
+  slackbot-network:
+    driver: bridge

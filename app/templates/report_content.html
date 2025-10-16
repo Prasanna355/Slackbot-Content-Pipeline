@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title }}</title>
+    <style>
+        {% include 'styles.css' %}
+    </style>
+</head>
+<body>
+    <!-- COVER PAGE -->
+    <div class="cover-page">
+        <h1>Content Strategy Report</h1>
+        <p class="subtitle">Keyword Clustering & Content Ideas</p>
+
+        <div class="meta">
+            <p><strong>Batch ID:</strong> <code>{{ batch_id }}</code></p>
+            <p><strong>Generated For:</strong> {{ user_name }}</p>
+            <p><strong>Report Date:</strong> {{ generated_at }}</p>
+            <p><strong>Batch Created:</strong> {{ batch_created_at }}</p>
+            <p><strong>Status:</strong> <span class="text-success">{{ batch_status }}</span></p>
+        </div>
+    </div>
+
+    <!-- EXECUTIVE SUMMARY -->
+    <div class="page-break"></div>
+    <h1>Executive Summary</h1>
+
+    <div class="executive-summary">
+        <p>This report contains a comprehensive content strategy based on {{ total_keywords }} keywords,
+        organized into {{ total_clusters }} semantic clusters. Each cluster includes AI-generated post ideas,
+        content outlines, and research from top-ranking web content.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="label">Total Keywords Processed</div>
+            <div class="value">{{ total_keywords }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Content Clusters Created</div>
+            <div class="value">{{ total_clusters }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Duplicates Removed</div>
+            <div class="value">{{ duplicates_removed }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Unique Topics</div>
+            <div class="value">{{ total_clusters }}</div>
+        </div>
+    </div>
+
+    <!-- KEYWORDS SECTION -->
+    <div class="page-break"></div>
+    <h1>Keywords Analysis</h1>
+
+    <h2>Raw Keywords (First 100)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">#</th>
+                <th>Keyword</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for keyword in raw_keywords %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ keyword }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+    <h2>Cleaned Keywords (First 100)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">#</th>
+                <th>Keyword</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for keyword in cleaned_keywords %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ keyword }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- CLUSTERS SECTION -->
+    <div class="page-break"></div>
+    <h1>Content Clusters & Strategies</h1>
+
+    {% for cluster in clusters %}
+    <div class="cluster-section">
+        <div class="cluster-header">
+            <div class="cluster-number">Cluster {{ cluster.number }}</div>
+            <div class="representative-keyword">{{ cluster.representative }}</div>
+            <div class="text-muted" style="font-size: 10pt; margin-top: 0.5em;">
+                {{ cluster.keywords_count }} keywords in this cluster
+            </div>
+        </div>
+
+        <!-- Keywords in Cluster -->
+        <h3>Keywords in This Cluster</h3>
+        <div class="keywords-list">
+            {% for kw in cluster.keywords %}
+            <div class="keyword-item">{{ kw }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Post Idea -->
+        {% if cluster.post_idea %}
+        <h3 style="margin-top: 1.5em;">Post Idea</h3>
+        <div class="post-idea">
+            <div class="post-idea-title">{{ cluster.post_idea.title }}</div>
+            <div class="post-idea-description">{{ cluster.post_idea.description }}</div>
+
+            <div class="post-idea-meta">
+                <strong>Target Audience:</strong> {{ cluster.post_idea.target_audience or 'General audience' }}
+                &nbsp;|&nbsp;
+                <strong>Estimated Length:</strong> ~{{ cluster.post_idea.estimated_word_count }} words
+            </div>
+
+            {% if cluster.post_idea.key_points %}
+            <div style="margin-top: 0.8em;">
+                <strong style="color: #27ae60;">Key Points to Cover:</strong>
+                <div class="key-points">
+                    {% for point in cluster.post_idea.key_points %}
+                    <div class="key-point">{{ point }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Content Outline -->
+        {% if cluster.outline %}
+        <h3 style="margin-top: 1.5em;">Content Outline</h3>
+        <div class="outline">
+            {% if cluster.outline.intro %}
+            <div class="outline-intro">
+                <strong>Introduction:</strong> {{ cluster.outline.intro }}
+            </div>
+            {% endif %}
+
+            {% if cluster.outline.sections %}
+            <div style="margin-top: 1em;">
+                <strong style="color: #9b59b6;">Sections:</strong>
+                {% for section in cluster.outline.sections %}
+                <div class="outline-section">
+                    <div class="outline-section-heading">
+                        {{ loop.index }}. {{ section.heading }}
+                    </div>
+                    {% if section.subheadings %}
+                    {% for subheading in section.subheadings %}
+                    <div class="outline-subheading">{{ subheading }}</div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if cluster.outline.conclusion %}
+            <div style="margin-top: 1em; padding-top: 0.8em; border-top: 1px solid #ecf0f1;">
+                <strong>Conclusion:</strong> <em>{{ cluster.outline.conclusion }}</em>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Top Search Results -->
+        {% if cluster.search_results %}
+        <h3 style="margin-top: 1.5em;">Top-Ranking Content References</h3>
+        <div class="search-results">
+            {% for result in cluster.search_results %}
+            <div class="search-result-item">
+                <div class="search-result-title">{{ loop.index }}. {{ result.title }}</div>
+                <div class="search-result-url">{{ result.url }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if not loop.last %}
+    <div class="page-break"></div>
+    {% endif %}
+    {% endfor %}
+
+    <!-- FOOTER / APPENDIX -->
+    <div class="page-break"></div>
+    <h1>Report Information</h1>
+
+    <div class="executive-summary">
+        <h3>About This Report</h3>
+        <p>This content strategy report was automatically generated using AI-powered keyword clustering,
+        web content analysis, and natural language processing.</p>
+
+        <h4 style="margin-top: 1em;">Methodology</h4>
+        <ul style="margin-left: 2em; color: #555;">
+            <li>Keywords were cleaned and normalized</li>
+            <li>Semantic embeddings generated using Sentence Transformers</li>
+            <li>HDBSCAN clustering algorithm for grouping</li>
+            <li>Tavily API for top-ranking content research</li>
+            <li>Groq AI (OpenAI GPT) for post idea generation</li>
+        </ul>
+
+        <h4 style="margin-top: 1em;">Technologies Used</h4>
+        <ul style="margin-left: 2em; color: #555;">
+            <li>Sentence Transformers (all-MiniLM-L6-v2)</li>
+            <li>HDBSCAN Clustering</li>
+            <li>Tavily Search API</li>
+            <li>Groq LLM API</li>
+            <li>Supabase Database</li>
+            <li>Slack Integration</li>
+        </ul>
+    </div>
+
+    <div style="margin-top: 2em; padding: 1.5em; background-color: #f8f9fa; border-radius: 6px; text-align: center;">
+        <p class="text-muted">
+            <strong>Generated by Content Pipeline Slackbot</strong><br>
+            Batch ID: <code>{{ batch_id }}</code><br>
+            {{ generated_at }}
+        </p>
+    </div>
+</body>
+</html>
